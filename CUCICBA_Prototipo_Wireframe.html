@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CUCICBA — Prototipo App Mobile (Wireframe v0.1)</title>
+<style>
+  :root {
+    --ink: #1a2332;
+    --ink-2: #475467;
+    --ink-3: #98a2b3;
+    --line: #d0d5dd;
+    --line-2: #e4e7ec;
+    --paper: #f9fafb;
+    --paper-2: #f2f4f7;
+    --accent: #1e4e8c;
+    --accent-2: #eaf0f9;
+    --warn: #b54708;
+    --warn-2: #fef0c7;
+    --ok: #027a48;
+    --ok-2: #d1fadf;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: -apple-system, 'Segoe UI', 'Helvetica Neue', sans-serif;
+    background: #eef0f3;
+    color: var(--ink);
+    font-size: 14px;
+  }
+
+  /* ====== APP LAYOUT ====== */
+  .stage {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    min-height: 100vh;
+  }
+
+  /* ====== SIDEBAR (FLOW MAP) ====== */
+  .sidebar {
+    background: #fff;
+    border-right: 1px solid var(--line);
+    padding: 28px 24px;
+    overflow-y: auto;
+    max-height: 100vh;
+    position: sticky;
+    top: 0;
+  }
+  .sidebar h1 {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--ink-3);
+    margin-bottom: 6px;
+  }
+  .sidebar h2 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 4px;
+    line-height: 1.3;
+  }
+  .sidebar .meta {
+    font-size: 11px;
+    color: var(--ink-3);
+    margin-bottom: 22px;
+  }
+  .sidebar .group {
+    margin-top: 18px;
+  }
+  .sidebar .group-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line-2);
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    padding: 8px 10px;
+    cursor: pointer;
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--ink-2);
+    transition: background .15s;
+    border: 1px solid transparent;
+  }
+  .nav-item:hover { background: var(--paper); }
+  .nav-item.active {
+    background: var(--accent-2);
+    color: var(--accent);
+    font-weight: 600;
+    border-color: var(--accent);
+  }
+  .nav-item .code {
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 10px;
+    color: var(--ink-3);
+    margin-right: 10px;
+    width: 28px;
+  }
+  .nav-item.active .code { color: var(--accent); }
+  .legend {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line-2);
+    font-size: 11px;
+    color: var(--ink-3);
+    line-height: 1.6;
+  }
+  .legend strong { color: var(--ink-2); font-weight: 600; }
+
+  /* ====== CANVAS (PHONE STAGE) ====== */
+  .canvas {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    position: relative;
+  }
+  .canvas::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--line-2) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line-2) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: .4;
+    pointer-events: none;
+  }
+  .stage-header {
+    position: absolute;
+    top: 20px;
+    left: 40px;
+    right: 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 10px;
+    color: var(--ink-3);
+    letter-spacing: .5px;
+    pointer-events: none;
+  }
+  .stage-footer {
+    position: absolute;
+    bottom: 20px;
+    left: 40px;
+    right: 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 10px;
+    color: var(--ink-3);
+    letter-spacing: .5px;
+    pointer-events: none;
+  }
+
+  /* ====== PHONE FRAME ====== */
+  .phone {
+    width: 380px;
+    height: 780px;
+    background: #fff;
+    border-radius: 40px;
+    border: 10px solid #1a2332;
+    box-shadow: 0 30px 80px rgba(26, 35, 50, 0.18), 0 10px 20px rgba(26, 35, 50, 0.08);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .notch {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 130px;
+    height: 24px;
+    background: #1a2332;
+    border-radius: 0 0 14px 14px;
+    z-index: 10;
+  }
+
+  /* ====== STATUS BAR ====== */
+  .statusbar {
+    height: 44px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 24px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    flex-shrink: 0;
+    padding-top: 8px;
+  }
+  .statusbar .icons { display: flex; gap: 4px; align-items: center; font-size: 11px; }
+
+  /* ====== HEADER ====== */
+  .header {
+    padding: 12px 20px 14px;
+    border-bottom: 1px solid var(--line-2);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+    background: #fff;
+  }
+  .header .back {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--ink-2);
+  }
+  .header .back:hover { background: var(--paper); }
+  .header .title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+    flex: 1;
+  }
+  .header .action {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--ink-2);
+    position: relative;
+  }
+  .header .action .badge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 8px;
+    height: 8px;
+    background: var(--warn);
+    border-radius: 50%;
+    border: 2px solid #fff;
+  }
+
+  /* ====== SCREEN BODY ====== */
+  .body {
+    flex: 1;
+    overflow-y: auto;
+    background: var(--paper);
+  }
+  .screen { display: none; flex-direction: column; height: 100%; }
+  .screen.active { display: flex; }
+
+  /* ====== TAB BAR ====== */
+  .tabbar {
+    height: 72px;
+    border-top: 1px solid var(--line-2);
+    background: #fff;
+    display: flex;
+    padding: 8px 12px 18px;
+    flex-shrink: 0;
+  }
+  .tab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 10px;
+    color: var(--ink-3);
+    gap: 4px;
+    border-radius: 8px;
+    padding: 4px;
+  }
+  .tab .icon {
+    width: 24px;
+    height: 24px;
+    border: 1.5px solid var(--ink-3);
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .tab.active { color: var(--accent); }
+  .tab.active .icon { border-color: var(--accent); background: var(--accent-2); color: var(--accent); }
+
+  /* ====== COMMON COMPONENTS ====== */
+  .section-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    padding: 18px 20px 10px;
+  }
+  .card {
+    background: #fff;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    margin: 0 16px 10px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: border-color .15s;
+  }
+  .card:hover { border-color: var(--line); }
+  .card-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .card-label { font-size: 10px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--ink-3); margin-bottom: 4px; }
+  .card-title { font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.35; margin-bottom: 4px; }
+  .card-meta { font-size: 12px; color: var(--ink-2); line-height: 1.4; }
+  .chevron { color: var(--ink-3); font-size: 16px; flex-shrink: 0; }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 12px;
+    letter-spacing: .3px;
+    text-transform: uppercase;
+  }
+  .chip.warn { background: var(--warn-2); color: var(--warn); }
+  .chip.ok { background: var(--ok-2); color: var(--ok); }
+  .chip.info { background: var(--accent-2); color: var(--accent); }
+  .chip.neutral { background: var(--paper-2); color: var(--ink-2); }
+  .chip .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  .placeholder-box {
+    background: var(--paper-2);
+    border: 1px dashed var(--line);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-3);
+    font-size: 10px;
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    letter-spacing: .5px;
+  }
+
+  /* ====== LOGIN ====== */
+  .login-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 32px;
+    text-align: center;
+    background: #fff;
+  }
+  .logo-mark {
+    width: 92px;
+    height: 92px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 18px;
+  }
+  .logo-mark img { width: 100%; height: 100%; object-fit: contain; }
+  .logo-wordmark { height: 26px; margin-bottom: 22px; }
+  .logo-wordmark img { height: 100%; object-fit: contain; }
+  .login-wrap h2 { font-size: 22px; font-weight: 600; margin-bottom: 6px; }
+  .login-wrap p { color: var(--ink-2); font-size: 13px; margin-bottom: 36px; }
+  .input {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 14px;
+    margin-bottom: 10px;
+    background: #fff;
+    color: var(--ink-3);
+    text-align: left;
+    font-family: inherit;
+  }
+  .btn {
+    width: 100%;
+    padding: 13px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    margin-top: 6px;
+    font-family: inherit;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-ghost { background: transparent; color: var(--accent); margin-top: 14px; }
+
+  /* ====== HOME ====== */
+  .home-greet {
+    padding: 20px 20px 14px;
+    background: #fff;
+  }
+  .home-greet .hello { font-size: 12px; color: var(--ink-3); margin-bottom: 2px; }
+  .home-greet .name { font-size: 20px; font-weight: 600; }
+  .home-greet .mat { font-size: 11px; color: var(--ink-3); margin-top: 2px; font-family: ui-monospace, monospace; }
+  .quickrow {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 0 16px 14px;
+    background: #fff;
+    border-bottom: 1px solid var(--line-2);
+  }
+  .quick-card {
+    background: var(--accent);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 14px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 90px;
+  }
+  .quick-card.alt { background: var(--paper-2); color: var(--ink); }
+  .quick-card .qc-label { font-size: 10px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; opacity: .85; }
+  .quick-card .qc-value { font-size: 22px; font-weight: 600; margin-top: 6px; }
+  .quick-card .qc-sub { font-size: 11px; opacity: .8; }
+
+  /* ====== LIST ITEM ====== */
+  .list-item {
+    display: flex;
+    align-items: center;
+    padding: 14px 20px;
+    background: #fff;
+    border-bottom: 1px solid var(--line-2);
+    cursor: pointer;
+    gap: 12px;
+  }
+  .list-item .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background: var(--paper-2);
+    border: 1px dashed var(--line);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: var(--ink-3);
+    font-family: ui-monospace, monospace;
+  }
+  .list-item .content { flex: 1; min-width: 0; }
+  .list-item .title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+  .list-item .sub { font-size: 11px; color: var(--ink-3); }
+
+  /* ====== TRAMITE DETAIL ====== */
+  .detail-hero {
+    padding: 20px;
+    background: #fff;
+    border-bottom: 1px solid var(--line-2);
+  }
+  .detail-hero .eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--ink-3); }
+  .detail-hero h3 { font-size: 18px; font-weight: 600; margin: 6px 0 10px; line-height: 1.3; }
+  .timeline {
+    padding: 18px 20px 6px;
+  }
+  .timeline-step {
+    display: flex;
+    gap: 14px;
+    padding-bottom: 18px;
+    position: relative;
+  }
+  .timeline-step::after {
+    content: '';
+    position: absolute;
+    left: 9px;
+    top: 22px;
+    bottom: 0;
+    width: 1px;
+    background: var(--line);
+  }
+  .timeline-step:last-child::after { display: none; }
+  .timeline-step .dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--line);
+    background: #fff;
+    flex-shrink: 0;
+    margin-top: 2px;
+    z-index: 1;
+  }
+  .timeline-step.done .dot { background: var(--ok); border-color: var(--ok); }
+  .timeline-step.current .dot { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-2); }
+  .timeline-step .content { flex: 1; }
+  .timeline-step .step-title { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .timeline-step .step-date { font-size: 11px; color: var(--ink-3); margin-top: 2px; font-family: ui-monospace, monospace; }
+  .timeline-step.pending .step-title { color: var(--ink-3); font-weight: 500; }
+
+  /* ====== CREDENCIAL ====== */
+  .cred-wrap {
+    padding: 24px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    flex: 1;
+  }
+  .cred-card {
+    width: 100%;
+    background: linear-gradient(135deg, #1e4e8c 0%, #0f2a4d 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 24px 22px;
+    box-shadow: 0 8px 24px rgba(30, 78, 140, 0.25);
+  }
+  .cred-card .cred-label { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; opacity: .7; text-transform: uppercase; }
+  .cred-card h4 { font-size: 14px; font-weight: 600; margin-top: 4px; margin-bottom: 20px; letter-spacing: .3px; }
+  .cred-card .cred-name { font-size: 20px; font-weight: 600; line-height: 1.25; }
+  .cred-card .cred-mat { font-family: ui-monospace, monospace; font-size: 13px; opacity: .85; margin-top: 6px; }
+  .cred-card .cred-footer { display: flex; justify-content: space-between; margin-top: 22px; font-size: 10px; opacity: .75; }
+  .qr-box {
+    width: 180px;
+    height: 180px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-template-rows: repeat(12, 1fr);
+    gap: 1px;
+    padding: 8px;
+  }
+  .qr-box div { background: transparent; }
+  .cred-verify { text-align: center; font-size: 11px; color: var(--ink-3); max-width: 240px; }
+
+  /* ====== EVENTO DETAIL ====== */
+  .evt-cover {
+    height: 160px;
+    background: var(--paper-2);
+    border-bottom: 1px solid var(--line-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-3);
+    font-size: 10px;
+    font-family: ui-monospace, monospace;
+    letter-spacing: .5px;
+  }
+  .evt-info { padding: 18px 20px; background: #fff; border-bottom: 1px solid var(--line-2); }
+  .evt-info h3 { font-size: 18px; font-weight: 600; margin: 8px 0; line-height: 1.3; }
+  .evt-meta-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line-2); font-size: 12px; color: var(--ink-2); }
+  .evt-meta-row:first-of-type { border-top: none; }
+  .evt-meta-row .k { color: var(--ink-3); width: 70px; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; font-weight: 600; }
+  .cta-bar {
+    position: sticky;
+    bottom: 0;
+    padding: 14px 20px;
+    background: #fff;
+    border-top: 1px solid var(--line-2);
+  }
+
+  /* ====== BENEFICIO ====== */
+  .benefit-card {
+    background: #fff;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    margin: 0 16px 10px;
+    overflow: hidden;
+  }
+  .benefit-card .logo-slot {
+    height: 80px;
+    background: var(--paper-2);
+    border-bottom: 1px dashed var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: ui-monospace, monospace;
+    font-size: 10px;
+    color: var(--ink-3);
+    letter-spacing: .5px;
+  }
+  .benefit-card .body-slot { padding: 12px 14px; }
+
+  /* ====== NOTIFICACIONES ====== */
+  .notif-item { padding: 14px 20px; background: #fff; border-bottom: 1px solid var(--line-2); display: flex; gap: 12px; }
+  .notif-item .dot-marker { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-top: 6px; flex-shrink: 0; }
+  .notif-item.read .dot-marker { background: var(--line); }
+  .notif-item .ntitle { font-size: 13px; font-weight: 600; }
+  .notif-item .nsub { font-size: 12px; color: var(--ink-2); margin-top: 2px; line-height: 1.4; }
+  .notif-item .nwhen { font-size: 10px; color: var(--ink-3); margin-top: 4px; font-family: ui-monospace, monospace; }
+
+  /* ====== PERFIL ====== */
+  .profile-top { padding: 28px 20px 20px; background: #fff; display: flex; flex-direction: column; align-items: center; text-align: center; border-bottom: 1px solid var(--line-2); }
+  .profile-avatar { width: 70px; height: 70px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 600; margin-bottom: 12px; }
+  .profile-name { font-size: 18px; font-weight: 600; }
+  .profile-mat { font-size: 12px; color: var(--ink-3); font-family: ui-monospace, monospace; margin-top: 3px; }
+  .profile-row { display: flex; align-items: center; padding: 14px 20px; background: #fff; border-bottom: 1px solid var(--line-2); cursor: pointer; font-size: 13px; color: var(--ink); }
+  .profile-row .chevron { margin-left: auto; }
+
+  /* ====== RESPONSIVE ====== */
+  @media (max-width: 900px) {
+    .stage { grid-template-columns: 1fr; }
+    .sidebar { position: relative; max-height: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+
+  <!-- ================== SIDEBAR ================== -->
+  <aside class="sidebar">
+    <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+      <img src="logo-crest.png" alt="CUCICBA" style="width:36px; height:36px; object-fit:contain;">
+      <div>
+        <div style="font-size:10px; font-weight:700; letter-spacing:1px; color:var(--ink-3);">CUCICBA · PROTOTIPO</div>
+        <div style="font-size:10px; color:var(--ink-3);">v0.1 · abril 2026</div>
+      </div>
+    </div>
+    <h2>App Mobile Institucional</h2>
+    <div class="meta">Wireframe clickable · 13 pantallas</div>
+
+    <div class="group">
+      <div class="group-title">01 · Ingreso</div>
+      <div class="nav-item" data-screen="login"><span class="code">S-01</span>Login</div>
+    </div>
+
+    <div class="group">
+      <div class="group-title">02 · Núcleo</div>
+      <div class="nav-item active" data-screen="home"><span class="code">S-02</span>Home</div>
+      <div class="nav-item" data-screen="notifs"><span class="code">S-03</span>Notificaciones</div>
+    </div>
+
+    <div class="group">
+      <div class="group-title">03 · Trámites</div>
+      <div class="nav-item" data-screen="tramites"><span class="code">S-04</span>Lista de trámites</div>
+      <div class="nav-item" data-screen="tramite-detail"><span class="code">S-05</span>Detalle de trámite</div>
+    </div>
+
+    <div class="group">
+      <div class="group-title">04 · Credencial</div>
+      <div class="nav-item" data-screen="credencial"><span class="code">S-06</span>Credencial digital</div>
+    </div>
+
+    <div class="group">
+      <div class="group-title">05 · Eventos</div>
+      <div class="nav-item" data-screen="eventos"><span class="code">S-07</span>Agenda</div>
+      <div class="nav-item" data-screen="evento-detail"><span class="code">S-08</span>Detalle de evento</div>
+    </div>
+
+    <div class="group">
+      <div class="group-title">06 · Complementarios</div>
+      <div class="nav-item" data-screen="beneficios"><span class="code">S-09</span>Beneficios</div>
+      <div class="nav-item" data-screen="noticias"><span class="code">S-10</span>Noticias</div>
+      <div class="nav-item" data-screen="noticia-detail"><span class="code">S-11</span>Detalle de noticia</div>
+      <div class="nav-item" data-screen="vencimientos"><span class="code">S-12</span>Vencimientos</div>
+    </div>
+
+    <div class="group">
+      <div class="group-title">07 · Cuenta</div>
+      <div class="nav-item" data-screen="perfil"><span class="code">S-13</span>Perfil</div>
+    </div>
+
+    <div class="legend">
+      <strong>Cómo usar:</strong> Clic en cualquier pantalla de la lista, o usá la barra de navegación inferior del teléfono. Los botones "volver" también navegan.<br><br>
+      <strong>Notas:</strong> wireframe low-fi, datos ficticios, diseño visual aún no definido. El foco es validar <em>flujos</em> y <em>arquitectura de información</em>.
+    </div>
+  </aside>
+
+  <!-- ================== CANVAS ================== -->
+  <main class="canvas">
+    <div class="stage-header">
+      <span>PROTOTIPO · MVP · 13 PANTALLAS</span>
+      <span>CUCICBA-APP-2026 · REV 0.1</span>
+    </div>
+
+    <!-- PHONE -->
+    <div class="phone">
+      <div class="notch"></div>
+
+      <!-- ========== S-01 LOGIN ========== -->
+      <div class="screen" data-name="login">
+        <div class="statusbar"><span>9:41</span><span class="icons">●●● ◯ ▮▮</span></div>
+        <div class="login-wrap">
+          <div class="logo-mark"><img src="logo-crest.png" alt="CUCICBA"></div>
+          <div class="logo-wordmark"><img src="logo-dark.png" alt="Colegio Inmobiliario"></div>
+          <p>Ingresá con tu matrícula para acceder a tus servicios.</p>
+          <input class="input" value="Nº de matrícula" readonly>
+          <input class="input" value="Contraseña" readonly>
+          <button class="btn btn-primary" onclick="go('home')">Ingresar</button>
+          <button class="btn btn-ghost">¿Olvidaste tu contraseña?</button>
+        </div>
+      </div>
+
+      <!-- ========== S-02 HOME ========== -->
+      <div class="screen active" data-name="home">
+        <div class="statusbar"><span>9:41</span><span class="icons">●●● ◯ ▮▮</span></div>
+        <div class="header">
+          <img src="logo-crest.png" alt="CUCICBA" style="width:28px; height:28px; object-fit:contain;">
+          <div class="title" style="font-size:15px;">Colegio Inmobiliario</div>
+          <div class="action" onclick="go('notifs')" title="Notificaciones">◔<span class="badge"></span></div>
+        </div>
+        <div class="body">
+          <div class="home-greet">
+            <div class="hello">Buenos días,</div>
+            <div class="name">María Silvina Fernández</div>
+            <div class="mat">MAT. CUCICBA · 08742</div>
+          </div>
+          <div class="quickrow">
+            <div class="quick-card" onclick="go('tramites')">
+              <div class="qc-label">Trámites activos</div>
+              <div>
+                <div class="qc-value">3</div>
+                <div class="qc-sub">2 en proceso · 1 observado</div>
+              </div>
+            </div>
+            <div class="quick-card alt" onclick="go('vencimientos')">
+              <div class="qc-label">Próximo vto.</div>
+              <div>
+                <div class="qc-value" style="color:var(--warn)">28 d</div>
+                <div class="qc-sub">Matrícula anual</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-title">Accesos directos</div>
+          <div class="card" onclick="go('credencial')">
+            <div class="card-row">
+              <div>
+                <div class="card-label">Credencial</div>
+                <div class="card-title">Mostrar mi credencial digital</div>
+                <div class="card-meta">QR verificable · siempre en tu bolsillo</div>
+              </div>
+              <span class="chevron">›</span>
+            </div>
+          </div>
+
+          <div class="section-title">Próximos eventos</div>
+          <div class="card" onclick="go('evento-detail')">
+            <div class="card-row">
+              <div>
+                <div class="card-label">12 ABR · 18:30</div>
+                <div class="card-title">Actualización normativa Ley 2340 CABA</div>
+                <div class="card-meta">Webinar · 1.5 hs · 2 pts. formación</div>
+              </div>
+              <span class="chip info"><span class="dot"></span>Abierto</span>
+            </div>
+          </div>
+          <div class="card" onclick="go('eventos')">
+            <div class="card-row">
+              <div>
+                <div class="card-label">20 ABR · PRESENCIAL</div>
+                <div class="card-title">Curso de tasaciones residenciales</div>
+                <div class="card-meta">8 hs · Sede CUCICBA · cupos: 12</div>
+              </div>
+              <span class="chevron">›</span>
+            </div>
+          </div>
+
+          <div class="section-title">Novedades</div>
+          <div class="card" onclick="go('noticia-detail')">
+            <div class="card-row">
+              <div>
+                <div class="card-label">05 ABR · INSTITUCIONAL</div>
+                <div class="card-title">Nuevo convenio con AGIP para corredores</div>
+                <div class="card-meta">Reducción de tasas administrativas…</div>
+              </div>
+              <span class="chevron">›</span>
+            </div>
+          </div>
+          <div style="height:20px"></div>
+        </div>
+        <nav class="tabbar">
+          <div class="tab active"><div class="icon">⌂</div>Inicio</div>
+          <div class="tab" onclick="go('tramites')"><div class="icon">≡</div>Trámites</div>
+          <div class="tab" onclick="go('credencial')"><div class="icon">◐</div>Credencial</div>
+          <div class="tab" onclick="go('eventos')"><div class="icon">▦</div>Eventos</div>
+          <div class="tab" onclick="go('perfil')"><div class="icon">◉</div>Perfil</div>
+        </nav>
+      </div>
+
+      <!-- ========== S-03 NOTIFICACIONES ========== -->
+      <div class="screen" data-name="notifs">
+        <div class="statusbar"><span>9:41</span><span class="icons">●●● ◯ ▮▮</span></div>
+        <div class="header">
+          <div class="back" onclick="go('home')">‹</div>
+          <div class="title">Notificaciones</div>
+        </div>
+        <div class="body">
+          <div class="notif-item">
+            <div class="dot-marker"></div>
+            <div>
+              <div class="ntitle">Tu trámite cambió de estado</div>
+              <div class="nsub">Expediente 2045-A-2026 pasó a "En revisión por mesa directiva".</div>
+              <div class="nwhen">HACE 12 MIN</div>
+            </div>
+          </div>
+          <div class="notif-item">
+            <div class="dot-marker"></div>
+            <div>
+              <div class="ntitle">Recordatorio: matrícula anual</div>
+              <div class="nsub">El pago vence el 03/05. Faltan 28 días.</div>
+              <div class="nwhen">HACE 2 HS</div>
+            </div>
+          </div>
+          <div class="notif-item read">
+            <div class="dot-marker"></div>
+            <div>
+              <div class="ntitle">Nuevo beneficio disponible</div>
+              <div class="nsub">20% en seguros de caución con Federación Patronal.</div>
+              <div class="nwhen">AYER · 18:42</div>
+            </div>
+          </div>
+          <div class="notif-item read">
+            <div class="dot-marker"></div>
+            <div>
+              <div class="ntitle">Confirmación de inscripción</div>
+              <div class="nsub">Webinar de actualización normativa · 12/04 18:30.</div>
+              <div class="nwhen">02 ABR · 11:05</div>
+            </div>
+          </div>
+          <div class="notif-item read">
+            <div class="dot-marker"></div>
+            <div>
+              <div class="ntitle">Comunicado del Directorio</div>
+              <div class="nsub">Nuevas pautas de fiscalización vigentes desde abril.</div>
+              <div class="nwhen">01 ABR · 09:15</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== S-04 TRÁMITES LISTA ========== -->
+      <div class="screen" data-name="tramites">
+        <div class="statusbar"><span>9:41</span><span class="icons">●●● ◯ ▮▮</span></div>
+        <div class="header">
+          <div class="title">Mis trámites</div>
+          <div class="action" title="Filtrar">⎘</div>
+        </div>
+        <div class="body">
+          <div style="display:flex; gap:6px; padding:12px 20px; background:#fff; border-bottom:1px solid var(--line-2); overflow-x:auto;">
+            <span class="chip info"><span class="dot"></span>Activos · 3</span>
+            <span class="chip neutral">Finalizados</span>
+            <span class="chip neutral">Observados</span>
+          </div>
+          <div class="card" onclick="go('tramite-detail')">
+            <div class="card-row">
+              <div style="flex:1">
+                <div class="card-label">EXP 2045-A-2026 · INSCRIPCIÓN</div>
+                <div class="card-title">Alta de sociedad corredora</div>
+                <div class="card-meta" style="margin-top:6px">Iniciado 22/03/2026 · paso 3 de 5</div>
+              </div>
+              <span class="chip info"><span class="dot"></span>En revisión</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-row">
+              <div style="flex:1">
+                <div class="card-label">EXP 1982-M-2026 · MODIFICACIÓN</div>
+                <div class="card-title">Cambio de domicilio profesional</div>
+                <div class="card-meta" style="margin-top:6px">Iniciado 15/03/2026 · paso 2 de 4</div>
+              </div>
+              <span class="chip info"><span class="dot"></span>En proceso</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-row">
+              <div style="flex:1">
+                <div class="card-label">EXP 1811-C-2026 · CONSTANCIA</div>
+                <div class="card-title">Certificado de matrícula vigente</div>
+                <div class="card-meta" style="margin-top:6px">Iniciado 08/03/2026 · requiere acción</div>
+              </div>
+              <span class="chip warn"><span class="dot"></span>Observado</span>
+            </div>
+          </div>
+        </div>
+        <nav class="tabbar">
+          <div class="tab" onclick="go('home')"><div class="icon">⌂</div>Inicio</div>
+          <div class="tab active"><div class="icon">≡</div>Trámites</div>
+          <div class="tab" onclick="go('credencial')"><div class="icon">◐</div>Credencial</div>
+          <div class="tab" onclick="go('eventos')"><div class="icon">▦</div>Eventos</div>
+          <div class="tab" onclick="go('perfil')"><div class="icon">◉</div>Perfil</div>
+        </nav>
+      </div>
+
+      <!-- ========== S-05 TRÁMITE DETALLE ========== -->
+      <div class="screen" data-name="tramite-detail">
+        <div class="statusbar"><span>9:41</span><span class="icons">●●● ◯ ▮▮</span></div>
+        <div class="header">
+          <div class="back" onclick="go('tramites')">‹</div>
+          <div class="title">Detalle de trámite</div>
+        </div>
+        <div class="body">
+          <div class="detail-hero">
+            <div class="eyebrow">EXP 2045-A-2026</div>
+            <h3>Alta de sociedad corredora</h3>
+            <span class="chip info"><span class="dot"></span>En revisión · paso 3 de 5</span>
+          </div>
+
+          <div class="section-title">Línea de tiempo</div>
+          <div class="timeline">
+            <div class="timeline-step done">
+              <div class="dot"></div>
+              <div class="content">
+                <div class="step-title">Solicitud iniciada</div>
+                <div class="step-date">22 MAR · 14:22</div>
+              </div>
+            </div>
+            <div class="timeline-step done">
+              <div class="dot"></div>
+              <div class="content">
+                <div class="step-title">Documentación recibida</div>
+                <div class="step-date">24 MAR · 09:10</div>
+              </div>
+            </div>
+            <div class="timeline-step current">
+              <div class="dot"></div>
+              <div class="content">
+                <div class="step-title">En revisión por mesa directiva</div>
+                <div class="step-date">HOY · 09:28</div>
+              </div>
+            </div>
+            <div class="timeline-step pending">
+              <div class="dot"></div>
+              <div class="content">
+                <div class="step-title">Emisión de resolución</div>
+                <div class="step-date">ESTIMADO 10-14 ABR</div>
+              </div>
+            </div>
+            <div class="timeline-step pending">
+              <div class="dot"></div>
+              <div class="content">
+                <div class="step-title">Trámite finalizado</div>
+                <div class="step-date">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-title">Documentos adjuntos</div>
+          <div class="card">
+            <div class="card-row">
+              <div><div class="card-title" style="font-size:13px">Estatuto social.pdf</div><div class="card-meta">248 KB · subido 22/03</div></div>
+              <span class="chevron">↓</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-row">
+              <div><div class="card-title" style="font-size:13px">DNI representante.pdf</div><div class="card-meta">1.2 MB · subido 22/03</div></div>
+              <span class="chevron">↓</span>
+            </div>
+          </div>
+          <div style="height:20px"></div>
+        </div>
+      </div>
+
+      <!-- ========== S-06 CREDENCIAL ========== -->
+      <div class="screen" data-name="credencial">
+        <div class="statusbar"><span>9:41</span><span class="icons">●●● ◯ ▮▮</span></div>
+        <div class="header">
+          <div class="title">Credencial digital</div>
+          <div class="action" title="Compartir">↗</div>
+        </div>
+        <div class="body">
+          <div class="cred-wrap">
+            <div class="cred-card">
+              <div class="cred-label">Matrícula habilitante</div>
+              <h4>COLEGIO ÚNICO DE CORREDORES INMOBILIARIOS CABA</h4>
+              <div class="cred-name">María Silvina<br>Fernández</div>
+              <div class="cred-mat">MAT · 08742</div>
+              <div class="cred-footer">
+                <div>VIGENTE HASTA<br><strong style="font-size:12px">31/12/2026</strong></div>
+                <div>ESTADO<br><strong style="font-size:12px">HABILITADA</strong></div>
+              </div>
+            </div>
+            <div class="qr-box" id="qr"></div>
+            <div class="cred-verify">Presentá este código para que un cliente o entidad verifique tu habilitación en tiempo real.</div>
+          </div>
+        </div>
+        <nav class="tabbar">
+          <div class="tab" onclick="go('home')"><div class="icon">⌂</div>Inicio</div>
+          <div class="tab" onclick="go('tramites')"><div class="icon">≡</div>Trámites</div>
+          <div class="tab active"><div class="icon">◐</div>Credencial</div>
+          <div class="tab" onclick="go('eventos')"><div class="icon">▦</div>Eventos</div>
+          <div class="tab" onclick="go('perfil')"><div class="icon">◉</div>Perfil</div>
+        </nav>
+      </div>
+
+      <!-- ========== S-07 EVENTOS ========== -->
+      <div class="screen" data-name="eventos">
+        <div class="statusbar"><span>9:41</span><span class="icons">●●● ◯ ▮▮</span></div>
+        <div class="header">
+          <div class="title">Eventos & capacitaciones</div>
+          <div class="action" title="Filtrar">⎘</div>
+        </div>
+        <div class="body">
+          <div style="display:flex; gap:6px; padding:12px 20px; background:#fff; border-bottom:1px solid var(--line-2); overflow-x:auto;">
+            <span class="chip info"><span class="dot"></span>Todos</span>
+            <span class="chip neutral">Webinars</span>
+            <span class="chip neutral">Presenciales</span>
+            <span class="chip neutral">Inscriptos</span>
+          </div>
+          <div class="card" onclick="go('evento-detail')">
+            <div class="card-label">12 ABR · 18:30 · WEBINAR</div>
+            <div class="card-title" style="margin-top:6px">Actualización normativa Ley 2340 CABA</div>
+            <div class="card-meta" style="margin-top:6px">1.5 hs · 2 pts formación continua · Dr. L. Moretti</div>
+            <div style="margin-top:10px"><span class="chip info"><span class="dot"></span>Inscripción abierta</span></div>
+          </div>
+          <div class="card">
+            <div class="card-label">20 ABR · 09:00 · PRESENCIAL</div>
+            <div class="card-title" style="margin-top:6px">Curso de tasaciones residenciales</div>
+            <div class="card-meta" style="margin-top:6px">8 hs · Sede CUCICBA · cupo: 12 lugares</div>
+            <div style="margin-top:10px"><span class="chip warn"><span class="dot"></span>Últimos lugares</span></div>
+          </div>
+          <div class="card">
+            <div class="card-label">05 MAY · 19:00 · WEBINAR</div>
+            <div class="card-title" style="margin-top:6px">Fideicomisos inmobiliarios: marco 2026</div>
+            <div class="card-meta" style="margin-top:6px">2 hs · 3 pts formación · Esc. M. Rivas</div>
+            <div style="margin-top:10px"><span class="chip info"><span class="dot"></span>Inscripción abierta</span></div>
+          </div>
+          <div class="card">
+            <div class="card-label">18 MAY · CONGRESO</div>
+            <div class="card-title" style="margin-top:6px">Jornada anual del corredor inmobiliario</div>
+            <div class="card-meta" style="margin-top:6px">Jornada completa · Hotel Panamericano</div>
+            <div style="margin-top:10px"><span class="chip neutral"><span class="dot"></span>Próximamente</span></div>
+          </div>
+        </div>
+        <nav class="tabbar">
+          <div class="tab" onclick="go('home')"><div class="icon">⌂</div>Inicio</div>
+          <div class="tab" onclick="go('tramites')"><div class="icon">≡</div>Trámites</div>
+          <div class="tab" onclick="go('credencial')"><div class="icon">◐</div>Credencial</div>
+          <div class="tab active"><div class="icon">▦</div>Eventos</div>
+          <div class="tab" onclick="go('perfil')"><div class="icon">◉</div>Perfil</div>
+        </nav>
+      </div>
+
+      <!-- ========== S-08 EVENTO DETALLE ========== -->
+      <div class="screen" data-name="evento-detail">
+        <div class="statusbar"><span>9:41</span><span class="icons">●●● ◯ ▮▮</span></div>
+        <div class="header">
+          <div class="back" onclick="go('eventos')">‹</div>
+          <div class="title">Evento</div>
+          <div class="action">↗</div>
+        </div>
+        <div class="body" style="position:relative">
+          <div class="evt-cover">[ IMAGEN DE PORTADA · PLACEHOLDER ]</div>
+          <div class="evt-info">
+            <span class="chip info"><span class="dot"></span>Inscripción abierta</span>
+            <h3>Actualización normativa Ley 2340 CABA</h3>
+            <div class="evt-meta-row"><span class="k">Fecha</span><span>Vie 12 abril 2026 · 18:30</span></div>
+            <div class="evt-meta-row"><span class="k">Duración</span><span>1 hora 30 minutos</span></div>
+            <div class="evt-meta-row"><span class="k">Modo</span><span>Webinar Zoom · link por email</span></div>
+            <div class="evt-meta-row"><span class="k">Expositor</span><span>Dr. Leonardo Moretti</span></div>
+            <div class="evt-meta-row"><span class="k">Puntos</span><span>2 pts formación continua</span></div>
+            <div class="evt-meta-row"><span class="k">Arancel</span><span>Sin costo para matriculados</span></div>
+          </div>
+          <div style="padding:16px 20px; background:#fff; font-size:12px; color:var(--ink-2); line-height:1.5">
+            Análisis de las modificaciones introducidas a la Ley 2340 y su impacto directo sobre la actividad del corredor inmobiliario en CABA. Se revisarán los nuevos requisitos de registración y las obligaciones de información a la AGIP.
+          </div>
+          <div class="cta-bar">
+            <button class="btn btn-primary">Inscribirme</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== S-09 BENEFICIOS ========== -->
+      <div class="screen" data-name="beneficios">
+        <div class="statusbar"><span>9:41</span><span class="icons">●●● ◯ ▮▮</span></div>
+        <div class="header">
+          <div class="title">Beneficios</div>
+          <div class="action" title="Buscar">⌕</div>
+        </div>
+        <div class="body">
+          <div style="display:flex; gap:6px; padding:12px 20px; background:#fff; border-bottom:1px solid var(--line-2); overflow-x:auto;">
+            <span class="chip info"><span class="dot"></span>Todos</span>
+            <span class="chip neutral">Seguros</span>
+            <span class="chip neutral">Salud</span>
+            <span class="chip neutral">Formación</span>
+            <span class="chip neutral">Comercios</span>
+          </div>
+          <div class="benefit-card">
+            <div class="logo-slot">[ FEDERACIÓN PATRONAL ]</div>
+            <div class="body-slot">
+              <div class="card-label">SEGUROS</div>
+              <div class="card-title" style="margin-top:4px">20% OFF en caución profesional</div>
+              <div class="card-meta" style="margin-top:6px">Presentando credencial digital. Válido todo 2026.</div>
+            </div>
+          </div>
+          <div class="benefit-card">
+            <div class="logo-slot">[ SWISS MEDICAL ]</div>
+            <div class="body-slot">
+              <div class="card-label">SALUD</div>
+              <div class="card-title" style="margin-top:4px">Plan grupal matriculados</div>
+              <div class="card-meta" style="margin-top:6px">Aporte reducido · cobertura nacional.</div>
+            </div>
+          </div>
+          <div class="benefit-card">
+            <div class="logo-slot">[ UNIV. SIGLO 21 ]</div>
+            <div class="body-slot">
+              <div class="card-label">FORMACIÓN</div>
+              <div class="card-title" style="margin-top:4px">30% en posgrados inmobiliarios</div>
+              <div class="card-meta" style="margin-top:6px">Acuerdo convenio 2026-2027.</div>
+            </div>
+          </div>
+          <div class="benefit-card">
+            <div class="logo-slot">[ LIBRERÍA GALERNA ]</div>
+            <div class="body-slot">
+              <div class="card-label">COMERCIOS</div>
+              <div class="card-title" style="margin-top:4px">15% en bibliografía técnica</div>
+              <div class="card-meta" style="margin-top:6px">Presencial y online con código CUCICBA.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== S-10 NOTICIAS ========== -->
+      <div class="screen" data-name="noticias">
+        <div class="statusbar"><span>9:41</span><span class="icons">●●● ◯ ▮▮</span></div>
+        <div class="header">
+          <div class="title">Noticias</div>
+        </div>
+        <div class="body">
+          <div class="list-item" onclick="go('noticia-detail')">
+            <div class="avatar">IMG</div>
+            <div class="content">
+              <div class="title">Nuevo convenio con AGIP para corredores</div>
+              <div class="sub">05 ABR · INSTITUCIONAL</div>
+            </div>
+            <span class="chevron">›</span>
+          </div>
+          <div class="list-item">
+            <div class="avatar">IMG</div>
+            <div class="content">
+              <div class="title">Elecciones del Directorio: cronograma 2026</div>
+              <div class="sub">03 ABR · INSTITUCIONAL</div>
+            </div>
+            <span class="chevron">›</span>
+          </div>
+          <div class="list-item">
+            <div class="avatar">IMG</div>
+            <div class="content">
+              <div class="title">Informe de mercado · Q1 2026</div>
+              <div class="sub">01 ABR · MERCADO</div>
+            </div>
+            <span class="chevron">›</span>
+          </div>
+          <div class="list-item">
+            <div class="avatar">IMG</div>
+            <div class="content">
+              <div class="title">CUCICBA firmó protocolo con CABA Prop</div>
+              <div class="sub">28 MAR · INSTITUCIONAL</div>
+            </div>
+            <span class="chevron">›</span>
+          </div>
+          <div class="list-item">
+            <div class="avatar">IMG</div>
+            <div class="content">
+              <div class="title">Alerta: modalidad de estafa reportada</div>
+              <div class="sub">22 MAR · FISCALIZACIÓN</div>
+            </div>
+            <span class="chevron">›</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== S-11 NOTICIA DETALLE ========== -->
+      <div class="screen" data-name="noticia-detail">
+        <div class="statusbar"><span>9:41</span><span class="icons">●●● ◯ ▮▮</span></div>
+        <div class="header">
+          <div class="back" onclick="go('noticias')">‹</div>
+          <div class="title">Noticia</div>
+          <div class="action">↗</div>
+        </div>
+        <div class="body">
+          <div class="placeholder-box" style="height:180px; margin:0;">[ IMAGEN DE CABECERA ]</div>
+          <div style="padding:20px;">
+            <div class="card-label">05 ABR 2026 · INSTITUCIONAL</div>
+            <h3 style="font-size:20px; font-weight:600; margin:8px 0 14px; line-height:1.3">Nuevo convenio con AGIP para corredores</h3>
+            <div style="font-size:13px; color:var(--ink-2); line-height:1.6">
+              El Directorio de CUCICBA firmó esta semana un nuevo convenio con la Administración Gubernamental de Ingresos Públicos (AGIP) que reduce de manera significativa las tasas administrativas aplicables a los trámites más frecuentes de los corredores matriculados.
+              <br><br>
+              La reducción alcanza el 40% sobre el esquema vigente y entra en vigor el próximo 15 de abril. Los matriculados podrán verificar los nuevos valores desde el portal de gestión y desde esta app.
+              <br><br>
+              "Es un paso concreto para aliviar la carga operativa sobre el corredor independiente", señaló el Presidente del Colegio durante la firma del acuerdo.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== S-12 VENCIMIENTOS ========== -->
+      <div class="screen" data-name="vencimientos">
+        <div class="statusbar"><span>9:41</span><span class="icons">●●● ◯ ▮▮</span></div>
+        <div class="header">
+          <div class="back" onclick="go('home')">‹</div>
+          <div class="title">Vencimientos</div>
+        </div>
+        <div class="body">
+          <div class="card" style="background:#fffaeb; border-color:#fedf89">
+            <div class="card-label" style="color:var(--warn)">PRÓXIMO · 28 DÍAS</div>
+            <div class="card-title" style="margin-top:4px">Matrícula anual 2026</div>
+            <div class="card-meta" style="margin-top:6px">Vence 03/05/2026 · $ 48.500 ARS</div>
+            <button class="btn btn-primary" style="margin-top:12px">Ver forma de pago</button>
+          </div>
+          <div class="card">
+            <div class="card-label">EN 62 DÍAS</div>
+            <div class="card-title" style="margin-top:4px">Seguro de caución</div>
+            <div class="card-meta" style="margin-top:6px">Vence 06/06/2026 · renovación automática</div>
+          </div>
+          <div class="card">
+            <div class="card-label">EN 124 DÍAS</div>
+            <div class="card-title" style="margin-top:4px">Certificado de antecedentes</div>
+            <div class="card-meta" style="margin-top:6px">Vence 07/08/2026</div>
+          </div>
+          <div class="card">
+            <div class="card-label">EN 271 DÍAS</div>
+            <div class="card-title" style="margin-top:4px">Formación continua anual</div>
+            <div class="card-meta" style="margin-top:6px">Faltan 4 puntos de 10 · al 31/12/2026</div>
+          </div>
+          <div style="padding:16px 20px; font-size:11px; color:var(--ink-3); line-height:1.5">
+            Los recordatorios se envían automáticamente 30, 15 y 7 días antes de cada vencimiento.
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== S-13 PERFIL ========== -->
+      <div class="screen" data-name="perfil">
+        <div class="statusbar"><span>9:41</span><span class="icons">●●● ◯ ▮▮</span></div>
+        <div class="header">
+          <div class="title">Perfil</div>
+        </div>
+        <div class="body">
+          <div class="profile-top">
+            <div class="profile-avatar">MF</div>
+            <div class="profile-name">María Silvina Fernández</div>
+            <div class="profile-mat">MAT · 08742 · HABILITADA</div>
+          </div>
+          <div class="section-title">Cuenta</div>
+          <div class="profile-row">Datos personales<span class="chevron">›</span></div>
+          <div class="profile-row">Contraseña y seguridad<span class="chevron">›</span></div>
+          <div class="profile-row">Notificaciones<span class="chevron">›</span></div>
+
+          <div class="section-title">Institucional</div>
+          <div class="profile-row" onclick="go('credencial')">Credencial digital<span class="chevron">›</span></div>
+          <div class="profile-row" onclick="go('vencimientos')">Vencimientos<span class="chevron">›</span></div>
+          <div class="profile-row">Estado de cuenta<span class="chevron">›</span></div>
+          <div class="profile-row">Formación continua<span class="chevron">›</span></div>
+
+          <div class="section-title">Ayuda</div>
+          <div class="profile-row">Contactar al Colegio<span class="chevron">›</span></div>
+          <div class="profile-row">Preguntas frecuentes<span class="chevron">›</span></div>
+          <div class="profile-row" onclick="go('login')" style="color:var(--warn)">Cerrar sesión<span class="chevron">›</span></div>
+          <div style="padding:20px; font-size:10px; color:var(--ink-3); font-family:ui-monospace, monospace; text-align:center;">CUCICBA APP · v0.1 · BUILD 2026.04.05</div>
+        </div>
+        <nav class="tabbar">
+          <div class="tab" onclick="go('home')"><div class="icon">⌂</div>Inicio</div>
+          <div class="tab" onclick="go('tramites')"><div class="icon">≡</div>Trámites</div>
+          <div class="tab" onclick="go('credencial')"><div class="icon">◐</div>Credencial</div>
+          <div class="tab" onclick="go('eventos')"><div class="icon">▦</div>Eventos</div>
+          <div class="tab active"><div class="icon">◉</div>Perfil</div>
+        </nav>
+      </div>
+
+    </div>
+
+    <div class="stage-footer">
+      <span>CLIC EN LA NAVEGACIÓN DEL TELÉFONO O EN LA LISTA IZQUIERDA</span>
+      <span>© CUCICBA · CONFIDENCIAL</span>
+    </div>
+  </main>
+
+</div>
+
+<script>
+  // Navigation
+  function go(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const target = document.querySelector(`.screen[data-name="${name}"]`);
+    if (target) target.classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    const nav = document.querySelector(`.nav-item[data-screen="${name}"]`);
+    if (nav) {
+      nav.classList.add('active');
+      nav.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    // scroll phone to top
+    const body = target?.querySelector('.body');
+    if (body) body.scrollTop = 0;
+  }
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', () => go(item.dataset.screen));
+  });
+
+  // Generate a faux QR code
+  (function makeQR() {
+    const qr = document.getElementById('qr');
+    if (!qr) return;
+    const cells = 12 * 12;
+    const pattern = [];
+    // deterministic pseudo-random
+    let seed = 42;
+    const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    for (let i = 0; i < cells; i++) {
+      pattern.push(rnd() > 0.55 ? 1 : 0);
+    }
+    // force corner finder patterns
+    const setCorner = (r, c) => {
+      for (let dr = 0; dr < 3; dr++) {
+        for (let dc = 0; dc < 3; dc++) {
+          const idx = (r+dr)*12 + (c+dc);
+          const edge = dr === 0 || dr === 2 || dc === 0 || dc === 2;
+          pattern[idx] = edge ? 1 : 0;
+        }
+      }
+    };
+    setCorner(0,0); setCorner(0,9); setCorner(9,0);
+    pattern.forEach(v => {
+      const d = document.createElement('div');
+      if (v) d.style.background = '#1a2332';
+      qr.appendChild(d);
+    });
+  })();
+</script>
+</body>
+</html>
